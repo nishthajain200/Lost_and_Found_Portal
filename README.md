@@ -74,17 +74,9 @@ If the Python service is not running, the API automatically falls back to a simp
 - **items**(id, user_id→users, type lost|found, title, description, category, location, date, image, status open|resolved)
 - **claims**(id, item_id→items, claimant_id→users, message, status pending|approved|rejected)
 
-## Matching algorithm (viva favourite)
+## Matching algorithm
 `score = 0.60·TF-IDF cosine(title+description) + 0.20·same category + 0.15·location token overlap + 0.05·date proximity`
 - Only compares a *lost* item against *found* items (and vice versa), only `open` ones.
 - Matches below 15% are dropped; top 5 returned.
 - Title is repeated in the text so it weighs more than the description.
 - TF-IDF: idf = ln((1+N)/(1+df)) + 1, tf = count/length, cosine = dot/(|a||b|). Rare words ("Samsung", "scratch") count more than common ones ("black", "the").
-
-## Viva — likely questions
-- **Why a separate Python service?** Text-similarity logic is easiest to write and extend in Python; it keeps the API stateless and lets the matcher be swapped or scaled independently.
-- **Why no Flask/scikit-learn?** TF-IDF and cosine similarity are implemented by hand with the standard library, so there is zero setup and the algorithm is fully explainable.
-- **How is security handled?** Passwords hashed with bcrypt; JWT on protected routes; ownership checks on delete/resolve/claim decisions; parameterised SQL (no injection); upload limited to 3 MB images.
-- **What if the matcher is down?** Express catches the failure and uses a keyword fallback.
-- **Why SQLite?** Zero setup for demo; swapping to MySQL only needs changes in `db.js` and query calls.
-- **Future work:** email/SMS notifications, image similarity (CNN embeddings), map-based location, QR-tagged belongings, Docker deployment.
